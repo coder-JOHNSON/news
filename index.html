@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Daily Wire — News Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-900:#1b1814;
+    --ink-700:#262019;
+    --ink-600:#332b22;
+    --paper-100:#f3ecdf;
+    --paper-200:#e9dfc9;
+    --paper-300:#dccfae;
+    --flag-500:#e0512c;
+    --flag-600:#b8401f;
+    --brass-400:#c79a4b;
+    --brass-300:#dab978;
+    --slate-400:#9c9486;
+    --slate-600:#6f675a;
+    --text-dark:#211c15;
+    --radius-card:6px;
+    --display: "Fraunces", "Georgia", serif;
+    --body: "Inter", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", "Courier New", monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper-100);
+    color:var(--text-dark);
+    font-family:var(--body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:2px solid var(--brass-400);outline-offset:2px;}
+
+  .app{max-width:1180px;margin:0 auto;padding:0 20px 64px;}
+
+  /* ---------- Masthead ---------- */
+  .masthead{
+    background:var(--ink-900);
+    color:var(--paper-100);
+    margin:0 -20px 0;
+    padding:22px 20px 0;
+  }
+  .masthead-inner{max-width:1180px;margin:0 auto;}
+  .masthead-top{
+    display:flex;align-items:baseline;justify-content:space-between;
+    flex-wrap:wrap;gap:10px 18px;
+    border-bottom:2px solid var(--brass-400);
+    padding-bottom:14px;
+  }
+  .brand-block{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+  .brand{
+    font-family:var(--display);
+    font-optical-sizing:auto;
+    font-weight:700;
+    font-size:clamp(28px,5vw,44px);
+    letter-spacing:0.5px;
+    margin:0;
+    display:flex;
+    perspective:240px;
+  }
+  .flap-cell{
+    display:inline-block;
+    transform-origin:50% 50%;
+    transition:transform .09s ease;
+    will-change:transform;
+  }
+  .flap-cell.flip{transform:rotateX(78deg);}
+  .edition-tag{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--slate-400);
+    white-space:nowrap;
+  }
+  .edition-tag .clock{color:var(--brass-300);}
+
+  .status-strip{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:10px;
+    padding:12px 0 16px;
+    font-family:var(--mono);
+    font-size:12px;
+  }
+  .source-badge{display:flex;align-items:center;gap:8px;}
+  .source-dot{width:8px;height:8px;border-radius:50%;background:var(--slate-400);display:inline-block;}
+  .source-dot.live{background:var(--flag-500);box-shadow:0 0 0 0 rgba(224,81,44,.6);animation:pulse 1.8s infinite;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(224,81,44,.55);}
+    70%{box-shadow:0 0 0 7px rgba(224,81,44,0);}
+    100%{box-shadow:0 0 0 0 rgba(224,81,44,0);}
+  }
+  .source-label{letter-spacing:1px;text-transform:uppercase;color:var(--paper-200);}
+
+  .key-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .key-form input{
+    background:var(--ink-700);
+    border:1px solid var(--ink-600);
+    color:var(--paper-100);
+    font-family:var(--mono);
+    font-size:12px;
+    padding:8px 10px;
+    border-radius:4px;
+    width:220px;
+  }
+  .key-form input::placeholder{color:var(--slate-400);}
+  .key-form button{
+    background:var(--brass-400);
+    color:var(--ink-900);
+    border:none;
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:11px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:9px 14px;
+    border-radius:4px;
+  }
+  .key-form button:hover{background:var(--brass-300);}
+  .key-form a{
+    font-size:11px;color:var(--slate-400);text-decoration:underline;
+    text-decoration-color:var(--ink-600);
+  }
+  .key-form a:hover{color:var(--paper-100);}
+  .demo-link{
+    background:none;border:1px solid var(--ink-600);color:var(--paper-200);
+    font-family:var(--mono);font-size:11px;letter-spacing:.5px;
+    padding:8px 12px;border-radius:4px;
+  }
+  .demo-link:hover{border-color:var(--brass-400);color:var(--brass-300);}
+
+  /* ---------- Category tabs ---------- */
+  .categories{
+    display:flex;flex-wrap:wrap;gap:6px;
+    margin:22px 0 16px;
+    border-bottom:1px solid var(--paper-300);
+    padding-bottom:0;
+  }
+  .cat-tab{
+    background:none;border:none;
+    padding:10px 14px 12px;
+    text-align:left;
+    border-bottom:3px solid transparent;
+    color:var(--slate-600);
+  }
+  .cat-tab .code{
+    display:block;font-family:var(--mono);font-weight:600;font-size:13px;
+    letter-spacing:1px;
+  }
+  .cat-tab .name{
+    display:block;font-size:10px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--slate-400);margin-top:2px;
+  }
+  .cat-tab:hover{color:var(--text-dark);}
+  .cat-tab.active{color:var(--flag-600);border-bottom-color:var(--flag-500);}
+  .cat-tab.active .name{color:var(--flag-500);}
+
+  /* ---------- Search ---------- */
+  .search-row{
+    display:flex;gap:8px;flex-wrap:wrap;
+    margin-bottom:26px;
+  }
+  .search-row input{
+    flex:1 1 240px;
+    min-width:0;
+    padding:12px 14px;
+    border:1px solid var(--paper-300);
+    border-radius:4px;
+    background:#fff;
+    font-size:14px;
+    font-family:var(--body);
+  }
+  .search-row input:focus{border-color:var(--brass-400);}
+  .search-row button{
+    background:var(--ink-900);color:var(--paper-100);
+    border:none;border-radius:4px;
+    padding:12px 20px;
+    font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;
+  }
+  .search-row button:hover{background:var(--ink-700);}
+  .search-row .clear-btn{
+    background:none;border:1px solid var(--paper-300);color:var(--slate-600);
+    padding:12px 14px;border-radius:4px;font-family:var(--mono);font-size:12px;
+  }
+  .search-row .clear-btn:hover{border-color:var(--flag-500);color:var(--flag-600);}
+
+  /* ---------- Section heading ---------- */
+  .section-heading{
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .section-heading h2{
+    font-family:var(--display);font-weight:600;font-size:22px;margin:0;
+    display:flex;perspective:200px;
+  }
+  .section-heading .count{
+    font-family:var(--mono);font-size:12px;color:var(--slate-400);
+  }
+
+  /* ---------- Status (loading / error / empty) ---------- */
+  #status{margin-bottom:18px;}
+  .status-box{
+    border:1px dashed var(--paper-300);
+    border-radius:var(--radius-card);
+    padding:22px 20px;
+    font-family:var(--mono);
+    font-size:13px;
+  }
+  .status-loading{display:flex;align-items:center;gap:14px;color:var(--slate-600);}
+  .spinner{
+    width:18px;height:18px;border-radius:50%;
+    border:2px solid var(--paper-300);
+    border-top-color:var(--flag-500);
+    animation:spin .7s linear infinite;
+    flex-shrink:0;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .status-error{
+    border-color:var(--flag-500);
+    background:#fff6f2;
+  }
+  .stamp{
+    display:inline-block;
+    border:2px solid var(--flag-500);
+    color:var(--flag-600);
+    font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:2px;
+    padding:3px 9px;border-radius:3px;
+    transform:rotate(-2deg);
+    margin-bottom:10px;
+  }
+  .status-error p{margin:6px 0 0;color:var(--text-dark);font-family:var(--body);font-size:14px;line-height:1.55;}
+  .status-empty{color:var(--slate-600);}
+
+  /* ---------- Grid & cards ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:22px;
+  }
+  .card{
+    background:#fff;
+    border:1px solid var(--paper-300);
+    border-radius:var(--radius-card);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 22px -12px rgba(27,24,20,.35);}
+  .card-img-wrap{
+    width:100%;aspect-ratio:16/10;background:var(--paper-200);
+    overflow:hidden;position:relative;
+  }
+  .card-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  .card-cat{
+    position:absolute;top:8px;left:8px;
+    background:var(--ink-900);color:var(--paper-100);
+    font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;
+    padding:3px 7px;border-radius:3px;
+  }
+  .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1;}
+  .card-meta{
+    font-family:var(--mono);font-size:11px;color:var(--slate-400);
+    display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;letter-spacing:.3px;
+  }
+  .card-meta .source{color:var(--flag-600);font-weight:600;}
+  .card h3{
+    font-family:var(--display);font-weight:600;font-size:18px;line-height:1.28;
+    margin:0 0 8px;
+  }
+  .card p.desc{
+    font-size:13.5px;color:var(--slate-600);margin:0 0 14px;flex:1;
+  }
+  .read-more{
+    align-self:flex-start;
+    font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;
+    text-decoration:none;color:var(--ink-900);
+    border-bottom:1px solid var(--brass-400);
+    padding-bottom:2px;
+  }
+  .read-more:hover{color:var(--flag-600);border-color:var(--flag-500);}
+
+  /* ---------- Load more ---------- */
+  .load-more-wrap{display:flex;justify-content:center;margin-top:32px;}
+  #loadMoreBtn{
+    background:var(--paper-100);border:1px solid var(--ink-900);
+    color:var(--ink-900);padding:12px 26px;border-radius:4px;
+    font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;
+  }
+  #loadMoreBtn:hover{background:var(--ink-900);color:var(--paper-100);}
+  #loadMoreBtn[hidden]{display:none;}
+
+  /* ---------- Footer note ---------- */
+  .footnote{
+    margin-top:48px;border-top:1px solid var(--paper-300);padding-top:18px;
+    font-size:12.5px;color:var(--slate-600);
+  }
+  .footnote summary{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--slate-400);}
+  .footnote div{margin-top:10px;line-height:1.6;}
+  .footnote code{background:var(--paper-200);padding:1px 5px;border-radius:3px;font-size:12px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .flap-cell, .card, .source-dot.live{transition:none;animation:none;}
+  }
+
+  @media (max-width:380px){
+    .masthead{padding:16px 14px 0;}
+    .app{padding:0 14px 48px;}
+    .key-form input{width:160px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-top">
+      <div class="brand-block">
+        <h1 class="brand" id="brand"></h1>
+      </div>
+      <div class="edition-tag">Dispatch desk &middot; <span class="clock" id="clock">--:--</span></div>
+    </div>
+    <div class="status-strip">
+      <div class="source-badge">
+        <span class="source-dot" id="sourceDot"></span>
+        <span class="source-label" id="sourceLabel">Demo feed</span>
+      </div>
+      <form class="key-form" id="keyForm">
+        <input id="apiKeyInput" type="text" autocomplete="off" placeholder="Paste NewsAPI key to go live" />
+        <button type="submit">Tune in</button>
+        <button type="button" class="demo-link" id="demoBtn">Use demo feed</button>
+        <a href="https://newsapi.org/register" target="_blank" rel="noopener">Get a free key →</a>
+      </form>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+
+  <nav class="categories" id="categories" aria-label="Category filter"></nav>
+
+  <form class="search-row" id="searchForm" role="search">
+    <input id="searchInput" type="text" placeholder="Search the wire for a keyword…" aria-label="Search articles" />
+    <button type="submit">Search</button>
+    <button type="button" class="clear-btn" id="clearBtn" hidden>Clear</button>
+  </form>
+
+  <div class="section-heading">
+    <h2 id="sectionHeading"></h2>
+    <span class="count" id="resultCount"></span>
+  </div>
+
+  <main>
+    <div id="status"></div>
+    <div class="grid" id="grid"></div>
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" hidden type="button">More dispatches</button>
+    </div>
+  </main>
+
+  <details class="footnote">
+    <summary>About this app / dev notes</summary>
+    <div>
+      This is a teaching project built around <code>fetch</code>, <code>async/await</code>, and NewsAPI.
+      It opens in <strong>demo mode</strong> with sample dispatches so the layout works without any setup.
+      Paste a real NewsAPI key above to switch to <strong>live mode</strong>.<br><br>
+      Heads up: NewsAPI's free developer key only allows browser requests from <code>localhost</code>.
+      If live mode throws a network error here, that's the free-tier CORS restriction at work, not a bug —
+      download this file and open it from <code>http://localhost</code> (e.g. <code>python3 -m http.server</code>)
+      to test real requests, and remember production sites need a backend proxy to hide the key and dodge this limit.
+    </div>
+  </details>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ================= Split-flap text effect ================= */
+  function flapText(el, text){
+    el.innerHTML = '';
+    if(reduceMotion){ el.textContent = text; return; }
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    [...text].forEach((ch, i) => {
+      const span = document.createElement('span');
+      span.className = 'flap-cell';
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      el.appendChild(span);
+      if(ch === ' ') return;
+      const totalFlips = 3 + Math.floor(Math.random() * 2);
+      let n = 0;
+      setTimeout(() => {
+        const tick = setInterval(() => {
+          span.classList.add('flip');
+          setTimeout(() => {
+            n++;
+            span.textContent = n < totalFlips ? glyphs[Math.floor(Math.random() * glyphs.length)] : ch;
+            span.classList.remove('flip');
+            if(n >= totalFlips) clearInterval(tick);
+          }, 70);
+        }, 130);
+      }, i * 35);
+    });
+  }
+
+  /* ================= Clock ================= */
+  const clockEl = document.getElementById('clock');
+  function tickClock(){
+    const d = new Date();
+    clockEl.textContent = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  }
+  tickClock();
+  setInterval(tickClock, 30000);
+
+  /* ================= Categories ================= */
+  const CATEGORIES = [
+    {key:'general', code:'GEN', name:'Wire'},
+    {key:'technology', code:'TEC', name:'Technology'},
+    {key:'business', code:'BIZ', name:'Business'},
+    {key:'sports', code:'SPT', name:'Sports'},
+    {key:'health', code:'HLT', name:'Health'},
+    {key:'science', code:'SCI', name:'Science'},
+    {key:'entertainment', code:'ENT', name:'Entertainment'}
+  ];
+
+  /* ================= Demo dataset ================= */
+  const DEMO_ARTICLES = [
+    {category:'technology', title:'Local Startup Unveils Battery That Recharges in Ninety Seconds', source:'Circuit & Sun', description:'A small hardware team says its new cell chemistry could shrink charging stops for electric scooters and small EVs to under two minutes, pending independent testing.', publishedAt:'2026-06-16', img:'tech-1'},
+    {category:'technology', title:'Browser Makers Quietly Align on a New Offline-Sync Standard', source:'The Open Ledger', description:'After years of competing approaches, three major browser vendors say they will support a shared protocol for syncing app data without a constant connection.', publishedAt:'2026-06-15', img:'tech-2'},
+    {category:'technology', title:'Rural Towns Turn to Mesh Networks as Fiber Rollout Stalls', source:'Wire Desk Daily', description:'Community-run mesh networks are filling gaps left by delayed fiber projects, with volunteers maintaining rooftop nodes across a dozen towns.', publishedAt:'2026-06-14', img:'tech-3'},
+    {category:'business', title:'Mid-Size Retailers Report a Quiet Comeback for Downtown Storefronts', source:'Metro Ledger', description:'Foot traffic data shows a modest rebound in city-center retail, which owners credit to shorter commutes and a wave of new apartment construction nearby.', publishedAt:'2026-06-16', img:'biz-1'},
+    {category:'business', title:'Shipping Costs Ease as Ports Clear Backlogs Ahead of Schedule', source:'The Open Ledger', description:'Major freight hubs say container turnaround times have returned to pre-surge levels, giving smaller importers some relief on rates heading into the second half of the year.', publishedAt:'2026-06-13', img:'biz-2'},
+    {category:'business', title:'Workers Increasingly Negotiate Four-Day Weeks Without Pay Cuts', source:'Metro Ledger', description:'A new survey of mid-sized firms finds a growing share quietly trialing compressed schedules, citing retention rather than productivity as the main driver.', publishedAt:'2026-06-12', img:'biz-3'},
+    {category:'sports', title:'Underdog Club Clinches Promotion on Final Matchday Drama', source:'Pitch Press', description:'A stoppage-time goal sent the visiting fans into the away end into a frenzy, sealing a promotion that looked unlikely just six weeks ago.', publishedAt:'2026-06-16', img:'sport-1'},
+    {category:'sports', title:'Marathon Organizers Test New Cooling Stations After Hot Spring', source:'Pitch Press', description:'Race directors plan to add misting tents and extra hydration points along the back half of the course following an unusually warm training season.', publishedAt:'2026-06-11', img:'sport-2'},
+    {category:'sports', title:'Veteran Coach Steps Down After Two Decades With the Same Club', source:'Wire Desk Daily', description:'Players past and present praised the coach for building a youth pipeline that kept the small-market club competitive for nearly twenty years.', publishedAt:'2026-06-10', img:'sport-3'},
+    {category:'health', title:'Sleep Researchers Find Short Naps Help More Than Longer Ones for Shift Workers', source:'Vital Signs Weekly', description:'A multi-site study suggests fifteen to twenty minute naps before night shifts improved alertness more reliably than naps over forty minutes, which left workers groggier.', publishedAt:'2026-06-15', img:'health-1'},
+    {category:'health', title:'Community Clinics Expand Walk-In Mental Health Hours', source:'Vital Signs Weekly', description:'Several neighborhood clinics are extending evening hours for same-day counseling appointments, citing rising demand from people who cannot take time off during the day.', publishedAt:'2026-06-09', img:'health-2'},
+    {category:'science', title:'Citizen Astronomers Help Catalogue a New Batch of Near-Earth Asteroids', source:'The Open Ledger', description:'A network of amateur observatories contributed key tracking data that let researchers confirm orbits for several previously uncertain small bodies.', publishedAt:'2026-06-14', img:'sci-1'},
+    {category:'science', title:'Soil Sensors Help Farmers Cut Irrigation Without Hurting Yields', source:'Wire Desk Daily', description:'A two-year field trial found that low-cost moisture sensors let participating farms reduce water use by nearly a fifth with no measurable drop in harvest.', publishedAt:'2026-06-08', img:'sci-2'},
+    {category:'entertainment', title:'Indie Studio Surprises With a Quiet Hit About a Small-Town Diner', source:'Stagecraft Times', description:'A modestly budgeted drama has found an unexpectedly large audience through word of mouth, with theaters extending its run for a fourth straight week.', publishedAt:'2026-06-16', img:'ent-1'},
+    {category:'entertainment', title:'Touring Orchestra Adds Stops After Selling Out Opening Night', source:'Stagecraft Times', description:'Organizers added five extra dates after the opening performance sold out within hours, citing demand from younger audiences discovering the repertoire for the first time.', publishedAt:'2026-06-07', img:'ent-2'},
+    {category:'general', title:'City Council Approves Pilot for Shaded Bus Shelters', source:'Metro Ledger', description:'The pilot will add solar-shaded shelters at ten of the busiest stops, with planners watching ridership and comfort surveys before a wider rollout.', publishedAt:'2026-06-16', img:'gen-1'},
+    {category:'general', title:'Library Branches Add Tool Lending Alongside Books', source:'Wire Desk Daily', description:'Several branches now let cardholders borrow drills, ladders, and other household tools for a week at a time, mirroring a model already popular in nearby counties.', publishedAt:'2026-06-06', img:'gen-2'}
+  ];
+
+  /* ================= State ================= */
+  const state = {
+    apiKey: '',
+    source: 'demo',      // 'demo' | 'live'
+    mode: 'top',         // 'top' | 'search'
+    category: 'general',
+    query: '',
+    page: 1,
+    pageSize: 6,
+    totalResults: 0,
+    articlesShown: [],
+    cache: {}
+  };
+
+  /* ================= DOM refs ================= */
+  const el = {
+    brand: document.getElementById('brand'),
+    sourceDot: document.getElementById('sourceDot'),
+    sourceLabel: document.getElementById('sourceLabel'),
+    keyForm: document.getElementById('keyForm'),
+    apiKeyInput: document.getElementById('apiKeyInput'),
+    demoBtn: document.getElementById('demoBtn'),
+    categories: document.getElementById('categories'),
+    searchForm: document.getElementById('searchForm'),
+    searchInput: document.getElementById('searchInput'),
+    clearBtn: document.getElementById('clearBtn'),
+    sectionHeading: document.getElementById('sectionHeading'),
+    resultCount: document.getElementById('resultCount'),
+    status: document.getElementById('status'),
+    grid: document.getElementById('grid'),
+    loadMoreBtn: document.getElementById('loadMoreBtn')
+  };
+
+  /* ================= Render: categories ================= */
+  function renderCategories(){
+    el.categories.innerHTML = '';
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-tab' + (state.mode === 'top' && state.category === cat.key ? ' active' : '');
+      btn.innerHTML = `<span class="code">${cat.code}</span><span class="name">${cat.name}</span>`;
+      btn.addEventListener('click', () => selectCategory(cat.key));
+      el.categories.appendChild(btn);
+    });
+  }
+
+  function selectCategory(catKey){
+    state.mode = 'top';
+    state.category = catKey;
+    state.query = '';
+    state.page = 1;
+    el.searchInput.value = '';
+    el.clearBtn.hidden = true;
+    renderCategories();
+    fetchNews(1, false);
+  }
+
+  /* ================= Heading ================= */
+  function updateHeading(){
+    let label;
+    if(state.mode === 'search'){
+      label = `Results for “${state.query}”`;
+    } else {
+      const cat = CATEGORIES.find(c => c.key === state.category);
+      label = state.category === 'general' ? "Today's wire" : `Today's wire — ${cat.name}`;
+    }
+    flapText(el.sectionHeading, label.toUpperCase());
+    el.resultCount.textContent = state.totalResults ? `${state.totalResults} dispatches on file` : '';
+  }
+
+  /* ================= Status rendering ================= */
+  function setStatusLoading(){
+    el.status.innerHTML = `
+      <div class="status-box status-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Pulling the latest off the wire…</span>
+      </div>`;
+  }
+
+  function setStatusError(message){
+    el.status.innerHTML = `
+      <div class="status-box status-error">
+        <span class="stamp">No signal</span>
+        <p>${message}</p>
+      </div>`;
+  }
+
+  function setStatusEmpty(){
+    el.status.innerHTML = `
+      <div class="status-box status-empty">
+        Nothing came back for this request. Try a different keyword or category.
+      </div>`;
+  }
+
+  function clearStatus(){
+    el.status.innerHTML = '';
+  }
+
+  /* ================= Card rendering ================= */
+  function formatDate(iso){
+    const d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+  }
+
+  function truncate(text, max){
+    if(!text) return '';
+    return text.length > max ? text.slice(0, max).trim() + '…' : text;
+  }
+
+  function cardTemplate(article){
+    const img = article.imageUrl || `https://picsum.photos/seed/${encodeURIComponent(article.imgSeed || article.title)}/640/420`;
+    const catLabel = (CATEGORIES.find(c => c.key === article.category) || {}).code || '';
+    return `
+      <article class="card">
+        <div class="card-img-wrap">
+          ${catLabel ? `<span class="card-cat">${catLabel}</span>` : ''}
+          <img src="${img}" alt="" loading="lazy" onerror="this.style.display='none'">
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="source">${article.sourceName || 'Unknown source'}</span>
+            <span>·</span>
+            <span>${formatDate(article.publishedAt)}</span>
+          </div>
+          <h3>${article.title || 'Untitled dispatch'}</h3>
+          <p class="desc">${truncate(article.description || 'No summary available for this dispatch.', 140)}</p>
+          <a class="read-more" href="${article.url || '#'}" target="_blank" rel="noopener noreferrer">Read more →</a>
+        </div>
+      </article>`;
+  }
+
+  function renderArticles(articles, append){
+    if(!append) el.grid.innerHTML = '';
+    el.grid.insertAdjacentHTML('beforeend', articles.map(cardTemplate).join(''));
+  }
+
+  /* ================= Demo data path ================= */
+  function loadDemo(page, append){
+    setStatusLoading();
+    setTimeout(() => {
+      let pool = DEMO_ARTICLES;
+      if(state.mode === 'search' && state.query){
+        const q = state.query.toLowerCase();
+        pool = pool.filter(a =>
+          a.title.toLowerCase().includes(q) || a.description.toLowerCase().includes(q)
+        );
+      } else if(state.mode === 'top' && state.category !== 'general'){
+        pool = pool.filter(a => a.category === state.category);
+      }
+
+      const start = (page - 1) * state.pageSize;
+      const slice = pool.slice(start, start + state.pageSize).map(a => ({
+        category: a.category,
+        title: a.title,
+        description: a.description,
+        sourceName: a.source,
+        publishedAt: a.publishedAt,
+        url: 'https://example.com/news/' + a.img,
+        imgSeed: a.img
+      }));
+
+      state.totalResults = pool.length;
+      renderArticles(slice, append);
+      clearStatus();
+      if(pool.length === 0) setStatusEmpty();
+      el.loadMoreBtn.hidden = start + state.pageSize >= pool.length;
+      updateHeading();
+    }, 380); // small delay so the loading state is visible, like a real request
+  }
+
+  /* ================= Live API path ================= */
+  function buildUrl(page){
+    const base = state.mode === 'search'
+      ? 'https://newsapi.org/v2/everything'
+      : 'https://newsapi.org/v2/top-headlines';
+    const params = new URLSearchParams();
+    if(state.mode === 'search'){
+      params.set('q', state.query);
+    } else {
+      params.set('country', 'us');
+      params.set('category', state.category);
+    }
+    params.set('pageSize', state.pageSize);
+    params.set('page', page);
+    params.set('apiKey', state.apiKey);
+    return `${base}?${params.toString()}`;
+  }
+
+  async function loadLive(page, append){
+    setStatusLoading();
+    const url = buildUrl(page);
+    try {
+      let data = state.cache[url];
+      if(!data){
+        const res = await fetch(url);
+        const body = await res.json().catch(() => ({}));
+        if(!res.ok || body.status === 'error'){
+          throw new Error(body.message || `Request failed with status ${res.status}`);
+        }
+        data = body;
+        state.cache[url] = data;
+      }
+      state.totalResults = data.totalResults || 0;
+      const mapped = (data.articles || []).map(a => ({
+        category: state.mode === 'top' ? state.category : null,
+        title: a.title,
+        description: a.description,
+        sourceName: a.source && a.source.name,
+        publishedAt: a.publishedAt,
+        url: a.url,
+        imageUrl: a.urlToImage
+      }));
+      renderArticles(mapped, append);
+      clearStatus();
+      if(mapped.length === 0) setStatusEmpty();
+      el.loadMoreBtn.hidden = state.page * state.pageSize >= state.totalResults;
+      updateHeading();
+    } catch(err){
+      if(err instanceof TypeError){
+        setStatusError(
+          "The request couldn't reach NewsAPI from this page. On the free developer key, " +
+          "NewsAPI only accepts browser requests from <code>localhost</code> — this is a real " +
+          "CORS restriction, not a bug. Download this file and open it via a local server " +
+          "(e.g. <code>python3 -m http.server</code>) to test live requests, or switch back to the demo feed below."
+        );
+      } else {
+        setStatusError(err.message || 'Something went wrong fetching the wire.');
+      }
+      el.loadMoreBtn.hidden = true;
+    }
+  }
+
+  /* ================= Unified fetch ================= */
+  function fetchNews(page, append){
+    state.page = page;
+    if(state.source === 'demo'){
+      loadDemo(page, append);
+    } else {
+      loadLive(page, append);
+    }
+  }
+
+  /* ================= Source toggling ================= */
+  function setSource(source){
+    state.source = source;
+    state.page = 1;
+    el.sourceDot.classList.toggle('live', source === 'live');
+    el.sourceLabel.textContent = source === 'live' ? 'Live wire' : 'Demo feed';
+  }
+
+  el.keyForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const key = el.apiKeyInput.value.trim();
+    if(!key){
+      setSource('demo');
+      fetchNews(1, false);
+      return;
+    }
+    state.apiKey = key;
+    state.cache = {};
+    setSource('live');
+    fetchNews(1, false);
+  });
+
+  el.demoBtn.addEventListener('click', () => {
+    el.apiKeyInput.value = '';
+    setSource('demo');
+    fetchNews(1, false);
+  });
+
+  /* ================= Search (submit + debounce) ================= */
+  let debounceTimer = null;
+
+  function runSearch(query){
+    query = query.trim();
+    if(!query){
+      state.mode = 'top';
+      state.query = '';
+      el.clearBtn.hidden = true;
+      renderCategories();
+      fetchNews(1, false);
+      return;
+    }
+    state.mode = 'search';
+    state.query = query;
+    el.clearBtn.hidden = false;
+    renderCategories();
+    fetchNews(1, false);
+  }
+
+  el.searchForm.addEventListener('submit', e => {
+    e.preventDefault();
+    clearTimeout(debounceTimer);
+    runSearch(el.searchInput.value);
+  });
+
+  el.searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const value = el.searchInput.value;
+    debounceTimer = setTimeout(() => runSearch(value), 550);
+  });
+
+  el.clearBtn.addEventListener('click', () => {
+    el.searchInput.value = '';
+    runSearch('');
+  });
+
+  /* ================= Load more ================= */
+  el.loadMoreBtn.addEventListener('click', () => {
+    fetchNews(state.page + 1, true);
+  });
+
+  /* ================= Init ================= */
+  flapText(el.brand, 'THE DAILY WIRE');
+  renderCategories();
+  setSource('demo');
+  fetchNews(1, false);
+
+})();
+</script>
+
+</body>
+</html>
